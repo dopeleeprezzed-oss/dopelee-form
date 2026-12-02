@@ -667,8 +667,24 @@
 
       html += '</div></div>'; // close card body + card
 
-      // Response buttons (show for sent proposals that aren't expired)
-      if (q.status === 'sent' && !isExpired) {
+      // Conversation thread
+      const msgs = q.proposal_messages || [];
+      if (msgs.length > 0) {
+        html += '<div style="margin-top: 24px; margin-bottom: 16px;">';
+        html += '<div style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-gold); margin-bottom: 12px; text-align: center;">Conversation</div>';
+        msgs.forEach(m => {
+          const isCustomer = m.sender === 'customer';
+          const time = m.timestamp ? new Date(m.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+          html += '<div style="margin-bottom: 10px; padding: 14px 16px; border-radius: 12px; background: ' + (isCustomer ? 'rgba(15,240,184,0.06)' : 'rgba(212,175,55,0.08)') + '; border: 1px solid ' + (isCustomer ? 'rgba(15,240,184,0.15)' : 'rgba(212,175,55,0.15)') + ';">';
+          html += '<div style="font-size: 0.75rem; color: ' + (isCustomer ? 'var(--accent-cyan)' : 'var(--accent-gold)') + '; font-weight: 600; margin-bottom: 4px;">' + (isCustomer ? 'You' : 'The Legacy Lounge') + ' <span style="color: var(--text-muted); font-weight: 400;">' + time + '</span></div>';
+          html += '<div style="font-size: 0.9rem; color: var(--text-main); line-height: 1.6;">' + (m.message || '').replace(/\n/g, '<br>') + '</div>';
+          html += '</div>';
+        });
+        html += '</div>';
+      }
+
+      // Response buttons (show for sent or questions status, not expired)
+      if ((q.status === 'sent' || q.status === 'questions') && !isExpired) {
         html += `
           <div class="response-section" id="responseSection">
             <div class="response-label">Ready to move forward?</div>
@@ -686,7 +702,7 @@
         `;
       }
 
-      // Show confirmation if already responded
+      // Show confirmation if accepted or declined
       if (q.status === 'accepted') {
         html += `
           <div class="response-confirmation accepted">
@@ -701,14 +717,6 @@
             <div class="confirm-icon">\u{1F4AC}</div>
             <div class="confirm-title" style="color: var(--text-main);">Proposal Declined</div>
             <div class="confirm-text">We appreciate you taking the time to review. If anything changes or you'd like a revised proposal, don't hesitate to reach out.</div>
-          </div>
-        `;
-      } else if (q.status === 'questions') {
-        html += `
-          <div class="response-confirmation has-questions">
-            <div class="confirm-icon">\u{1F4EC}</div>
-            <div class="confirm-title" style="color: var(--accent-cyan);">We Got Your Message</div>
-            <div class="confirm-text">We know you have some questions and we will be reaching out to you shortly.</div>
           </div>
         `;
       }
@@ -751,6 +759,20 @@
       btn.textContent = 'Sending...';
 
       try {
+        // First get the current messages
+        const getRes = await fetch(`${SUPABASE_URL}/rest/v1/proposals?id=eq.${proposalId}&select=proposal_messages`, {
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+        });
+        const getData = await getRes.json();
+        const messages = (getData[0] && getData[0].proposal_messages) || [];
+
+        // Add new message
+        messages.push({
+          sender: 'customer',
+          message: questionText,
+          timestamp: new Date().toISOString()
+        });
+
         const res = await fetch(`${SUPABASE_URL}/rest/v1/proposals?id=eq.${proposalId}`, {
           method: 'PATCH',
           headers: {
@@ -761,7 +783,7 @@
           },
           body: JSON.stringify({
             status: 'questions',
-            customer_questions: questionText,
+            proposal_messages: messages,
             updated_at: new Date().toISOString()
           })
         });
