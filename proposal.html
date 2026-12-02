@@ -324,6 +324,107 @@
       line-height: 1.5;
     }
 
+    /* ═══ RESPONSE BUTTONS ═══ */
+    .response-section {
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    .response-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent-gold);
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .response-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .response-btn {
+      flex: 1;
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-align: center;
+    }
+
+    .response-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .response-btn.accept {
+      background: linear-gradient(135deg, #d4af37, #f0d060);
+      color: #000;
+      flex: 2;
+    }
+
+    .response-btn.accept:hover {
+      box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+    }
+
+    .response-btn.questions {
+      background: rgba(15,240,184,0.12);
+      border: 1px solid rgba(15,240,184,0.3);
+      color: #0ff0b8;
+    }
+
+    .response-btn.questions:hover {
+      box-shadow: 0 8px 30px rgba(15,240,184,0.15);
+    }
+
+    .response-btn.decline {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .response-btn.decline:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .response-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .response-confirmation {
+      text-align: center;
+      padding: 24px;
+      border-radius: 12px;
+      margin-top: 24px;
+      margin-bottom: 24px;
+    }
+
+    .response-confirmation.accepted {
+      background: rgba(212,175,55,0.1);
+      border: 1px solid rgba(212,175,55,0.25);
+    }
+
+    .response-confirmation.declined {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .response-confirmation.has-questions {
+      background: rgba(15,240,184,0.08);
+      border: 1px solid rgba(15,240,184,0.25);
+    }
+
+    .confirm-icon { font-size: 2rem; margin-bottom: 8px; }
+    .confirm-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .confirm-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
     @media (max-width: 480px) {
       .proposal-header h1 { font-size: 1.4rem; }
       .proposal-card-header { padding: 16px; }
@@ -507,12 +608,53 @@
 
       html += '</div></div>'; // close card body + card
 
+      // Response buttons (show for sent proposals that aren't expired)
+      if (q.status === 'sent' && !isExpired) {
+        html += `
+          <div class="response-section" id="responseSection">
+            <div class="response-label">Ready to move forward?</div>
+            <div class="response-buttons">
+              <button class="response-btn accept" onclick="respondToProposal('${q.id}', 'accepted')">Accept Proposal</button>
+              <button class="response-btn questions" onclick="respondToProposal('${q.id}', 'questions')">I Have Questions</button>
+              <button class="response-btn decline" onclick="respondToProposal('${q.id}', 'declined')">Decline</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Show confirmation if already responded
+      if (q.status === 'accepted') {
+        html += `
+          <div class="response-confirmation accepted">
+            <div class="confirm-icon">\u{1F64C}</div>
+            <div class="confirm-title" style="color: var(--accent-gold);">Proposal Accepted</div>
+            <div class="confirm-text">Thank you! We received your acceptance and will be in touch shortly to get started.</div>
+          </div>
+        `;
+      } else if (q.status === 'declined') {
+        html += `
+          <div class="response-confirmation declined">
+            <div class="confirm-icon">\u{1F4AC}</div>
+            <div class="confirm-title" style="color: var(--text-main);">Proposal Declined</div>
+            <div class="confirm-text">We appreciate you taking the time to review. If anything changes or you'd like a revised proposal, don't hesitate to reach out.</div>
+          </div>
+        `;
+      } else if (q.status === 'questions') {
+        html += `
+          <div class="response-confirmation has-questions">
+            <div class="confirm-icon">\u{1F4EC}</div>
+            <div class="confirm-title" style="color: var(--accent-cyan);">We Got Your Message</div>
+            <div class="confirm-text">We know you have some questions and we will be reaching out to you shortly.</div>
+          </div>
+        `;
+      }
+
       // Footer
       html += `
         <div class="proposal-footer">
           <p class="brand-name">The Legacy Lounge</p>
           <p>Dopelee Prezzed By S</p>
-          <p style="margin-top: 8px; font-size: 0.75rem;">Questions? Reply to the message this proposal was sent in.</p>
+          <p style="margin-top: 8px; font-size: 0.75rem;">Questions? Call or text us at 816-530-1520</p>
         </div>
       `;
 
@@ -520,6 +662,67 @@
 
       // Update page title
       document.title = `Proposal for ${q.customer_name} | The Legacy Lounge`;
+    }
+
+    async function respondToProposal(proposalId, response) {
+      // Confirm before declining
+      if (response === 'declined') {
+        if (!confirm('Are you sure you want to decline this proposal?')) return;
+      }
+
+      // Disable buttons while processing
+      const buttons = document.querySelectorAll('.response-btn');
+      buttons.forEach(btn => btn.disabled = true);
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/proposals?id=eq.${proposalId}`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            status: response,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) throw new Error('Update failed');
+
+        // Replace buttons with confirmation message
+        const section = document.getElementById('responseSection');
+        if (response === 'accepted') {
+          section.innerHTML = `
+            <div class="response-confirmation accepted">
+              <div class="confirm-icon">\u{1F64C}</div>
+              <div class="confirm-title" style="color: var(--accent-gold);">Proposal Accepted</div>
+              <div class="confirm-text">Thank you! We received your acceptance and will be in touch shortly to get started.</div>
+            </div>
+          `;
+        } else if (response === 'questions') {
+          section.innerHTML = `
+            <div class="response-confirmation has-questions">
+              <div class="confirm-icon">\u{1F4EC}</div>
+              <div class="confirm-title" style="color: var(--accent-cyan);">We Got Your Message</div>
+              <div class="confirm-text">We know you have some questions and we will be reaching out to you shortly.</div>
+            </div>
+          `;
+        } else if (response === 'declined') {
+          section.innerHTML = `
+            <div class="response-confirmation declined">
+              <div class="confirm-icon">\u{1F4AC}</div>
+              <div class="confirm-title" style="color: var(--text-main);">Proposal Declined</div>
+              <div class="confirm-text">We appreciate you taking the time to review. If anything changes or you'd like a revised proposal, don't hesitate to reach out.</div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        console.error('Error responding to proposal:', err);
+        alert('Something went wrong. Please try again or contact us directly.');
+        buttons.forEach(btn => btn.disabled = false);
+      }
     }
 
     function showError() {
