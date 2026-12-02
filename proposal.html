@@ -425,6 +425,65 @@
     .confirm-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
     .confirm-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
 
+    /* ═══ QUESTIONS FORM ═══ */
+    .questions-form {
+      margin-top: 16px;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .questions-form textarea {
+      width: 100%;
+      min-height: 120px;
+      background: var(--bg-input);
+      border: 1px solid rgba(15,240,184,0.3);
+      border-radius: 10px;
+      padding: 14px;
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .questions-form textarea:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 20px rgba(15,240,184,0.1);
+    }
+
+    .questions-form textarea::placeholder {
+      color: rgba(185,190,216,0.5);
+    }
+
+    .send-question-btn {
+      width: 100%;
+      padding: 14px;
+      background: rgba(15,240,184,0.15);
+      border: 1px solid rgba(15,240,184,0.4);
+      border-radius: 10px;
+      color: #0ff0b8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .send-question-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(15,240,184,0.15);
+    }
+
+    .send-question-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
     @media (max-width: 480px) {
       .proposal-header h1 { font-size: 1.4rem; }
       .proposal-card-header { padding: 16px; }
@@ -613,10 +672,15 @@
         html += `
           <div class="response-section" id="responseSection">
             <div class="response-label">Ready to move forward?</div>
-            <div class="response-buttons">
+            <div class="response-buttons" id="responseButtons">
               <button class="response-btn accept" onclick="respondToProposal('${q.id}', 'accepted')">Accept Proposal</button>
-              <button class="response-btn questions" onclick="respondToProposal('${q.id}', 'questions')">I Have Questions</button>
+              <button class="response-btn questions" onclick="showQuestionsForm('${q.id}')">I Have Questions</button>
               <button class="response-btn decline" onclick="respondToProposal('${q.id}', 'declined')">Decline</button>
+            </div>
+            <div class="questions-form" id="questionsForm" style="display:none;">
+              <textarea id="customerQuestion" placeholder="What questions do you have about this proposal?"></textarea>
+              <button class="send-question-btn" id="sendQuestionBtn" onclick="submitQuestion('${q.id}')">Send Question</button>
+              <button onclick="hideQuestionsForm()" style="width:100%;padding:10px;background:none;border:1px solid var(--border-soft);border-radius:10px;color:var(--text-muted);font-size:0.85rem;cursor:pointer;margin-top:8px;">Go Back</button>
             </div>
           </div>
         `;
@@ -662,6 +726,62 @@
 
       // Update page title
       document.title = `Proposal for ${q.customer_name} | The Legacy Lounge`;
+    }
+
+    function showQuestionsForm(proposalId) {
+      document.getElementById('responseButtons').style.display = 'none';
+      document.getElementById('questionsForm').style.display = 'block';
+      document.getElementById('customerQuestion').focus();
+    }
+
+    function hideQuestionsForm() {
+      document.getElementById('questionsForm').style.display = 'none';
+      document.getElementById('responseButtons').style.display = 'flex';
+    }
+
+    async function submitQuestion(proposalId) {
+      const questionText = document.getElementById('customerQuestion').value.trim();
+      if (!questionText) {
+        alert('Please type your question before sending.');
+        return;
+      }
+
+      const btn = document.getElementById('sendQuestionBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/proposals?id=eq.${proposalId}`, {
+          method: 'PATCH',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify({
+            status: 'questions',
+            customer_questions: questionText,
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (!res.ok) throw new Error('Update failed');
+
+        const section = document.getElementById('responseSection');
+        section.innerHTML = `
+          <div class="response-confirmation has-questions">
+            <div class="confirm-icon">\u{1F4EC}</div>
+            <div class="confirm-title" style="color: var(--accent-cyan);">Question Sent</div>
+            <div class="confirm-text">Thank you! We received your question and will get back to you shortly.</div>
+          </div>
+        `;
+      } catch (err) {
+        console.error('Error submitting question:', err);
+        alert('Something went wrong. Please try again or contact us directly at 816-530-1520.');
+        btn.disabled = false;
+        btn.textContent = 'Send Question';
+      }
     }
 
     async function respondToProposal(proposalId, response) {
