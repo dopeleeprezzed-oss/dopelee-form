@@ -158,6 +158,55 @@
     gap: 12px;
   }
 
+  .topic-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .topic-option {
+    position: relative;
+  }
+
+  .topic-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .topic-option label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.5px;
+    text-transform: none;
+    font-weight: 400;
+    transition: all 0.2s;
+    line-height: 1.4;
+    min-height: 48px;
+  }
+
+  .topic-option input[type="radio"]:checked + label {
+    background: rgba(212,175,55,0.12);
+    border-color: rgba(212,175,55,0.5);
+    color: #d4af37;
+    font-weight: 600;
+  }
+
+  .topic-option label:hover {
+    border-color: rgba(212,175,55,0.3);
+    color: rgba(255,255,255,0.85);
+  }
+
   .section-label {
     font-family: 'Playfair Display', serif;
     font-size: 1.1rem;
@@ -591,6 +640,34 @@
         </div>
       </div>
 
+      <!-- SECTION: Fulfillment -->
+      <div class="section-label" style="margin-top: 2rem;">Delivery Details</div>
+
+      <div class="form-group">
+        <label>How would you like to receive your Legacy Kit? <span class="required">&#10038;</span></label>
+        <div class="topic-grid">
+          <div class="topic-option">
+            <input type="radio" name="fulfillment" id="fulfill1" value="pickup">
+            <label for="fulfill1">Pickup at the PX</label>
+          </div>
+          <div class="topic-option">
+            <input type="radio" name="fulfillment" id="fulfill2" value="shipping">
+            <label for="fulfill2">Ship to Me</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" id="addressGroup" style="display:none;">
+        <label>Shipping Address <span class="required">&#10038;</span></label>
+        <textarea id="shippingAddress" placeholder="Street address, city, state, zip code" style="min-height:80px;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>When do you need this by? <span class="required">&#10038;</span></label>
+        <input id="neededBy" type="date" required>
+        <p class="help-text">Let us know your ideal date so we can plan production accordingly.</p>
+      </div>
+
       <!-- SECTION: Notes -->
       <div class="form-group" style="margin-top: 1.5rem;">
         <label>Additional Notes</label>
@@ -628,6 +705,13 @@
   const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5ZWh4dGlvemZ3bGV4a2JhbHZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NDYxMzMsImV4cCI6MjA4MTQyMjEzM30.dxd7otsV6WzD6dt41sWkYdseW94BRn0WI8MtFCqnAIs';
 
   let selectedFile = null;
+
+  // Show/hide shipping address based on fulfillment choice
+  document.querySelectorAll('input[name="fulfillment"]').forEach(function(radio) {
+    radio.addEventListener('change', function() {
+      document.getElementById('addressGroup').style.display = this.value === 'shipping' ? 'block' : 'none';
+    });
+  });
 
   function handleFileSelect(input) {
     const file = input.files[0];
@@ -698,6 +782,9 @@
     const qrUrl = document.getElementById('qrUrl').value.trim();
     const notes = document.getElementById('notes').value.trim();
     const packageEl = document.querySelector('input[name="package"]:checked');
+    const fulfillmentEl = document.querySelector('input[name="fulfillment"]:checked');
+    const neededBy = document.getElementById('neededBy').value;
+    const shippingAddress = document.getElementById('shippingAddress').value.trim();
 
     // Validation
     if (!firstName) { alert('Please enter your first name.'); return; }
@@ -707,6 +794,9 @@
     if (!businessName) { alert('Please enter your business name.'); return; }
     if (!qrUrl) { alert('Please enter the website or link for your QR code.'); return; }
     if (!packageEl) { alert('Please choose a package.'); return; }
+    if (!fulfillmentEl) { alert('Please select pickup or shipping.'); return; }
+    if (fulfillmentEl.value === 'shipping' && !shippingAddress) { alert('Please enter your shipping address.'); return; }
+    if (!neededBy) { alert('Please enter when you need this by.'); return; }
 
     const btn = document.getElementById('submitBtn');
     btn.disabled = true;
@@ -729,6 +819,9 @@
         'QR Code Destination: ' + qrUrl,
         'Business Name: ' + businessName
       ];
+      if (fulfillmentEl.value === 'shipping') {
+        notesParts.push('Shipping Address: ' + shippingAddress);
+      }
       if (notes) {
         notesParts.push('Customer Notes: ' + notes);
       }
@@ -756,6 +849,9 @@
           designer_notes: notesParts.join('\n'),
           status: 'form_received',
           payment_status: 'unpaid',
+          fulfillment_method: fulfillmentEl.value,
+          customer_address: fulfillmentEl.value === 'shipping' ? shippingAddress : null,
+          dates: neededBy,
           order_source: 'legacy_kit_form',
           form_complete: true,
           form_completed: true,
