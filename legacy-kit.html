@@ -586,12 +586,13 @@
   }
 
   async function uploadLogo(file, orderRef) {
-    // Upload to Supabase Storage bucket: legacy-kit-logos
+    // Upload to Supabase Storage bucket: instore (same pattern as other forms)
     const fileExt = file.name.split('.').pop();
-    const filePath = orderRef + '.' + fileExt;
+    const folderName = 'IS-' + Date.now();
+    const filePath = folderName + '/logo.' + fileExt;
 
     const response = await fetch(
-      SUPABASE_URL + '/storage/v1/object/legacy-kit-logos/' + filePath,
+      SUPABASE_URL + '/storage/v1/object/instore/' + filePath,
       {
         method: 'POST',
         headers: {
@@ -610,7 +611,7 @@
     }
 
     // Return the public URL
-    return SUPABASE_URL + '/storage/v1/object/public/legacy-kit-logos/' + filePath;
+    return SUPABASE_URL + '/storage/v1/object/public/instore/' + filePath;
   }
 
   const packageLabels = {
