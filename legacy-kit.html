@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Order Your Legacy Kit — The Legacy Lounge™</title>
+<title>Order Your Legacy Kit — The Legacy Lounge</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -314,6 +314,24 @@
 
   .upload-area.has-file .file-name { display: block; }
   .upload-area.has-file .upload-hint { display: none; }
+  .upload-area.has-file .upload-icon { display: none; }
+  .upload-area.has-file .upload-text { display: none; }
+
+  .logo-preview {
+    display: none;
+    margin-top: 10px;
+  }
+
+  .logo-preview img {
+    max-width: 120px;
+    max-height: 120px;
+    border-radius: 10px;
+    border: 2px solid rgba(212,175,55,0.4);
+    object-fit: contain;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .upload-area.has-file .logo-preview { display: block; }
 
   .submit-btn {
     width: 100%;
@@ -398,11 +416,54 @@
     line-height: 1.5;
   }
 
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    opacity: 0;
+    animation: confetti-fall 3s ease-out forwards;
+  }
+
+  @keyframes confetti-fall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
+  }
+
   @media (max-width: 480px) {
     .grid-2 { grid-template-columns: 1fr; }
     .brand-name { font-size: 1.6rem; }
     .form-card { padding: 1.5rem; }
-    .package-price { font-size: 1.1rem; }
+    .package-option label {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .package-price {
+      font-size: 1.1rem;
+      width: 100%;
+      text-align: right;
+    }
+    .package-info {
+      min-width: 0;
+    }
+    .container {
+      padding: 2rem 1rem 3rem;
+    }
+    .header-sub {
+      font-size: 0.78rem;
+    }
   }
 </style>
 </head>
@@ -417,7 +478,7 @@
       <img src="https://dopeleeprezzed-oss.github.io/dopelee-form/logo.png" alt="Dopelee Prezzed by S" class="logo-img" onerror="this.style.display='none'">
     </div>
     <div class="brand-name">Dopelee Prezzed by S™</div>
-    <div class="brand-sub">The Legacy Lounge™ · Fort Leavenworth PX</div>
+    <div class="brand-sub">The Legacy Lounge · Fort Leavenworth PX</div>
 
     <div class="divider">
       <div class="divider-line"></div>
@@ -473,6 +534,7 @@
           <div class="upload-text"><strong>Tap to upload</strong> your logo</div>
           <div class="upload-hint">PNG, JPG, or SVG (max 5MB)</div>
           <div class="file-name" id="fileName"></div>
+          <div class="logo-preview" id="logoPreview"><img id="logoPreviewImg" alt="Your logo"></div>
         </div>
         <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" style="display:none" onchange="handleFileSelect(this)">
         <p class="help-text">We will use this to create your custom digital business card page. No logo yet? No worries, just let us know in the notes below.</p>
@@ -583,6 +645,13 @@
     const fileName = document.getElementById('fileName');
     uploadArea.classList.add('has-file');
     fileName.textContent = '✓ ' + file.name;
+
+    // Show image preview
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      document.getElementById('logoPreviewImg').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   async function uploadLogo(file, orderRef) {
@@ -697,6 +766,7 @@
       if (response.ok || response.status === 201 || response.status === 204) {
         document.getElementById('orderForm').style.display = 'none';
         document.getElementById('successScreen').style.display = 'block';
+        launchConfetti();
       } else {
         throw new Error('Submit failed');
       }
@@ -706,6 +776,29 @@
       btn.textContent = 'Submit Your Order ✦';
       alert('Something went wrong. Please try again or call us at 816-530-1520.');
     }
+  }
+
+  function launchConfetti() {
+    const container = document.createElement('div');
+    container.className = 'confetti-container';
+    document.body.appendChild(container);
+
+    const colors = ['#d4af37', '#f5d76e', '#fff', '#e8c547', '#c9a030', '#ffeaa7'];
+
+    for (let i = 0; i < 80; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = Math.random() * 1.5 + 's';
+      piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+      piece.style.width = (6 + Math.random() * 8) + 'px';
+      piece.style.height = (6 + Math.random() * 8) + 'px';
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      container.appendChild(piece);
+    }
+
+    setTimeout(function() { container.remove(); }, 5000);
   }
 </script>
 
