@@ -677,7 +677,7 @@
       <button class="submit-btn" onclick="submitLegacyKitOrder()" id="submitBtn">
         Submit Your Order ✦
       </button>
-      <p class="response-time">We will follow up within 24 to 48 hours to confirm your order · Mon–Sat</p>
+      <p class="response-time">We will follow up within 24 to 48 hours to confirm your order · Tue–Sat</p>
 
     </div>
 
@@ -742,7 +742,7 @@
     // Upload to Supabase Storage bucket: instore (same pattern as other forms)
     const fileExt = file.name.split('.').pop();
     const folderName = 'IS-' + Date.now();
-    const filePath = 'instore/' + folderName + '/logo.' + fileExt;
+    const filePath = folderName + '/logo.' + fileExt;
 
     const response = await fetch(
       SUPABASE_URL + '/storage/v1/object/photobook-uploads/' + filePath,
@@ -759,7 +759,9 @@
     );
 
     if (!response.ok) {
-      console.error('Logo upload failed:', await response.text());
+      var errMsg = await response.text();
+      console.error('Logo upload failed:', response.status, errMsg);
+      alert('Logo upload issue: ' + errMsg);
       return null;
     }
 
