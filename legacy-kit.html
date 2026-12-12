@@ -683,10 +683,10 @@
     return SUPABASE_URL + '/storage/v1/object/public/instore/' + filePath;
   }
 
-  const packageLabels = {
-    bracelet: 'Legacy Tap Bracelet ($55)',
-    display_bracelet: 'Wood Display + Bracelet ($135)',
-    full_kit: 'The Legacy Kit ($175)'
+  const packageData = {
+    bracelet: { label: 'Legacy Tap Bracelet', price: 55 },
+    display_bracelet: { label: 'Wood Display + Bracelet', price: 135 },
+    full_kit: { label: 'The Legacy Kit', price: 175 }
   };
 
   async function submitLegacyKitOrder() {
@@ -713,38 +713,29 @@
     btn.textContent = 'Submitting...';
 
     const fullName = firstName + ' ' + lastName;
-    const orderRef = 'LK-' + Date.now();
+    const pkg = packageData[packageEl.value];
+    const orderId = String(Math.floor(Math.random() * 9000) + 1000);
 
     try {
       // Upload logo if provided
       let logoUrl = null;
       if (selectedFile) {
         btn.textContent = 'Uploading logo...';
-        logoUrl = await uploadLogo(selectedFile, orderRef);
+        logoUrl = await uploadLogo(selectedFile, 'LK-' + Date.now());
       }
 
-      // Build the message with all details
-      const messageParts = [
-        'LEGACY KIT ORDER',
-        '',
-        'Package: ' + packageLabels[packageEl.value],
-        'Business Name: ' + businessName,
-        'QR Code Destination: ' + qrUrl
+      // Build designer notes with all the details
+      const notesParts = [
+        'QR Code Destination: ' + qrUrl,
+        'Business Name: ' + businessName
       ];
-
-      if (logoUrl) {
-        messageParts.push('Logo: ' + logoUrl);
-      } else {
-        messageParts.push('Logo: Not uploaded (follow up needed)');
-      }
-
       if (notes) {
-        messageParts.push('', 'Notes: ' + notes);
+        notesParts.push('Customer Notes: ' + notes);
       }
 
       btn.textContent = 'Saving order...';
 
-      const response = await fetch(SUPABASE_URL + '/rest/v1/contact_submissions', {
+      const response = await fetch(SUPABASE_URL + '/rest/v1/orders', {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_KEY,
@@ -753,12 +744,22 @@
           'Prefer': 'return=minimal'
         },
         body: JSON.stringify({
-          name: fullName,
-          email: email,
-          phone: phone,
-          topic: 'legacy_kit',
-          message: messageParts.join('\n'),
-          order_number: orderRef,
+          order_id: orderId,
+          customer_name: fullName,
+          customer_email: email,
+          customer_phone: phone,
+          product_type: pkg.label,
+          order_total: pkg.price,
+          engraving_text: businessName,
+          photo_url: logoUrl || null,
+          has_logo: selectedFile ? true : false,
+          designer_notes: notesParts.join('\n'),
+          status: 'form_received',
+          payment_status: 'unpaid',
+          order_source: 'legacy_kit_form',
+          form_complete: true,
+          form_completed: true,
+          form_completed_at: new Date().toISOString(),
           created_at: new Date().toISOString()
         })
       });
@@ -768,7 +769,9 @@
         document.getElementById('successScreen').style.display = 'block';
         launchConfetti();
       } else {
-        throw new Error('Submit failed');
+        var errText = await response.text();
+        console.error('Order save failed:', response.status, errText);
+        throw new Error('Submit failed: ' + errText);
       }
     } catch (error) {
       console.error('Legacy Kit order error:', error);
