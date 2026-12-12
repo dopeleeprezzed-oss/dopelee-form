@@ -129,7 +129,7 @@
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 10px;
     color: #fff;
-    font-family: 'tserrat', sans-serif;
+    font-family: 'Montserrat', sans-serif;
     font-size: 0.9rem;
     font-weight: 300;
     transition: border-color 0.2s;
@@ -600,7 +600,7 @@
       <button class="submit-btn" onclick="submitLegacyKitOrder()" id="submitBtn">
         Submit Your Order ✦
       </button>
-      <p class="response-time">We will follow up within 24 to 48 hours to confirm your order · Tue–Sat Closed Sunday and Monday</p>
+      <p class="response-time">We will follow up within 24 to 48 hours to confirm your order · Mon–Sat</p>
 
     </div>
 
@@ -658,10 +658,10 @@
     // Upload to Supabase Storage bucket: instore (same pattern as other forms)
     const fileExt = file.name.split('.').pop();
     const folderName = 'IS-' + Date.now();
-    const filePath = folderName + '/logo.' + fileExt;
+    const filePath = 'instore/' + folderName + '/logo.' + fileExt;
 
     const response = await fetch(
-      SUPABASE_URL + '/storage/v1/object/instore/' + filePath,
+      SUPABASE_URL + '/storage/v1/object/photobook-uploads/' + filePath,
       {
         method: 'POST',
         headers: {
@@ -680,7 +680,7 @@
     }
 
     // Return the public URL
-    return SUPABASE_URL + '/storage/v1/object/public/instore/' + filePath;
+    return SUPABASE_URL + '/storage/v1/object/public/photobook-uploads/' + filePath;
   }
 
   const packageData = {
