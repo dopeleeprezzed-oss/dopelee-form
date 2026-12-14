@@ -13,6 +13,7 @@
     color: #fff;
     font-family: 'Montserrat', sans-serif;
     min-height: 100vh;
+    overflow-x: hidden;
   }
 
   .bg-pattern {
@@ -30,12 +31,12 @@
     z-index: 1;
     max-width: 640px;
     margin: 0 auto;
-    padding: 3rem 1.5rem 4rem;
+    padding: 2.5rem 1.5rem 4rem;
   }
 
   .header {
     text-align: center;
-    margin-bottom: 3rem;
+    margin-bottom: 2rem;
   }
 
   .logo-area {
@@ -87,18 +88,123 @@
     font-size: 10px;
   }
 
-  .header-title {
+  /* ===== PROGRESS BAR ===== */
+  .progress-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    padding: 0 1rem;
+  }
+
+  .progress-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .progress-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    background: rgba(0,0,0,0.5);
+    transition: all 0.4s ease;
+    position: relative;
+  }
+
+  .progress-step.active .progress-circle {
+    border-color: #d4af37;
+    color: #d4af37;
+    background: rgba(212,175,55,0.1);
+    box-shadow: 0 0 20px rgba(212,175,55,0.2);
+  }
+
+  .progress-step.completed .progress-circle {
+    border-color: #d4af37;
+    background: #d4af37;
+    color: #000;
+  }
+
+  .progress-step.completed .progress-circle::after {
+    content: '\2713';
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .progress-step.completed .step-num { display: none; }
+
+  .progress-label {
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.25);
+    margin-top: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: color 0.4s ease;
+  }
+
+  .progress-step.active .progress-label,
+  .progress-step.completed .progress-label {
+    color: #d4af37;
+  }
+
+  .progress-connector {
+    flex: 1;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    margin: 0 -2px;
+    margin-bottom: 20px;
+    transition: background 0.4s ease;
+    max-width: 80px;
+  }
+
+  .progress-connector.filled {
+    background: linear-gradient(to right, #d4af37, #d4af37);
+  }
+
+  /* ===== STEP PANELS ===== */
+  .step-panel {
+    display: none;
+    animation: fadeSlideIn 0.5s ease forwards;
+  }
+
+  .step-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-intro {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .step-title {
     font-family: 'Playfair Display', serif;
-    font-size: 1.6rem;
+    font-size: 1.5rem;
     color: #fff;
     margin-bottom: 8px;
   }
 
-  .header-sub {
-    color: rgba(255,255,255,0.45);
+  .step-subtitle {
+    color: rgba(255,255,255,0.4);
     font-size: 0.82rem;
-    line-height: 1.7;
     font-weight: 300;
+    line-height: 1.6;
   }
 
   .form-card {
@@ -158,6 +264,17 @@
     gap: 12px;
   }
 
+  .required { color: #d4af37; }
+
+  .help-text {
+    font-size: 0.72rem;
+    color: rgba(255,255,255,0.3);
+    font-weight: 300;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* Topic/Fulfillment radio grid */
   .topic-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -207,16 +324,7 @@
     color: rgba(255,255,255,0.85);
   }
 
-  .section-label {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.1rem;
-    color: #fff;
-    margin-bottom: 1.25rem;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(212,175,55,0.15);
-  }
-
-  /* Package Selection Cards */
+  /* ===== PACKAGE CARDS ===== */
   .package-grid {
     display: grid;
     gap: 12px;
@@ -237,12 +345,12 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    padding: 18px 16px;
+    padding: 20px 18px;
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.1);
     border-radius: 14px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.3s ease;
     text-transform: none;
     letter-spacing: 0;
     font-weight: 400;
@@ -254,6 +362,7 @@
     background: rgba(212,175,55,0.1);
     border-color: rgba(212,175,55,0.6);
     color: #fff;
+    transform: scale(1.02);
   }
 
   .package-option label:hover {
@@ -279,7 +388,7 @@
   }
 
   .package-option input[type="radio"]:checked + label .package-check::after {
-    content: '✓';
+    content: '\2713';
     color: #000;
     font-size: 12px;
     font-weight: 700;
@@ -310,7 +419,7 @@
     font-weight: 700;
   }
 
-  /* File Upload */
+  /* ===== FILE UPLOAD ===== */
   .upload-area {
     border: 2px dashed rgba(212,175,55,0.25);
     border-radius: 14px;
@@ -382,8 +491,55 @@
 
   .upload-area.has-file .logo-preview { display: block; }
 
+  /* ===== NAV BUTTONS ===== */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 1.5rem;
+  }
+
+  .btn-back {
+    flex: 0 0 auto;
+    padding: 14px 28px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-back:hover {
+    border-color: rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.8);
+  }
+
+  .btn-next {
+    flex: 1;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #d4af37, #f5d76e);
+    border: none;
+    border-radius: 50px;
+    color: #000;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-next:hover { opacity: 0.9; }
+  .btn-next:active { transform: scale(0.99); }
+  .btn-next:disabled { opacity: 0.5; cursor: not-allowed; }
+
   .submit-btn {
-    width: 100%;
+    flex: 1;
     padding: 16px;
     background: linear-gradient(135deg, #d4af37, #f5d76e);
     border: none;
@@ -396,7 +552,6 @@
     text-transform: uppercase;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.1s;
-    margin-top: 0.5rem;
   }
 
   .submit-btn:hover { opacity: 0.9; }
@@ -411,6 +566,90 @@
     font-weight: 300;
   }
 
+  /* ===== REVIEW SUMMARY ===== */
+  .review-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .review-heading {
+    font-size: 0.7rem;
+    color: #d4af37;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(212,175,55,0.15);
+  }
+
+  .review-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 6px 0;
+    font-size: 0.82rem;
+  }
+
+  .review-label {
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    flex: 0 0 auto;
+    margin-right: 12px;
+  }
+
+  .review-value {
+    color: #fff;
+    font-weight: 400;
+    text-align: right;
+    flex: 1;
+    word-break: break-word;
+  }
+
+  .review-logo-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: 8px;
+    object-fit: contain;
+    border: 1px solid rgba(212,175,55,0.3);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .review-package-highlight {
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .review-pkg-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .review-pkg-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: #d4af37;
+    font-weight: 700;
+  }
+
+  .edit-link {
+    font-size: 0.7rem;
+    color: #d4af37;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .edit-link:hover { opacity: 0.7; }
+
+  /* ===== SUCCESS ===== */
   .success-screen {
     display: none;
     text-align: center;
@@ -455,17 +694,7 @@
 
   .footer-links a:hover { color: #d4af37; }
 
-  .required { color: #d4af37; }
-
-  .help-text {
-    font-size: 0.72rem;
-    color: rgba(255,255,255,0.3);
-    font-weight: 300;
-    margin-top: 6px;
-    line-height: 1.5;
-  }
-
-  /* Confetti */
+  /* ===== CONFETTI ===== */
   .confetti-container {
     position: fixed;
     top: 0;
@@ -491,6 +720,165 @@
     100% { opacity: 0; transform: translateY(100vh) rotate(720deg) scale(0.5); }
   }
 
+  /* ===== OPTIONAL TOGGLE (tagline) ===== */
+  .optional-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+
+  .optional-toggle:hover {
+    border-color: rgba(212,175,55,0.2);
+  }
+
+  .optional-toggle .toggle-icon {
+    color: #d4af37;
+    font-size: 1rem;
+    transition: transform 0.3s;
+  }
+
+  .optional-toggle.open .toggle-icon {
+    transform: rotate(45deg);
+  }
+
+  .optional-toggle .toggle-text {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+  }
+
+  .optional-toggle .toggle-text strong {
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+  }
+
+  .collapsible-field {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+
+  .collapsible-field.open {
+    max-height: 200px;
+  }
+
+  /* ===== RUSH ORDER ===== */
+  .rush-banner {
+    display: none;
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.25);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 10px;
+    animation: fadeSlideIn 0.3s ease forwards;
+  }
+
+  .rush-banner.visible { display: block; }
+
+  .rush-banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .rush-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #d4af37;
+  }
+
+  .rush-fee {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: #d4af37;
+    font-weight: 700;
+  }
+
+  .rush-desc {
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.4);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .rush-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+
+  .rush-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .rush-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    position: absolute;
+  }
+
+  .rush-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    border-radius: 24px;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+
+  .rush-slider::before {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+
+  .rush-switch input:checked + .rush-slider {
+    background: #d4af37;
+  }
+
+  .rush-switch input:checked + .rush-slider::before {
+    transform: translateX(18px);
+  }
+
+  .rush-toggle-text {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.5);
+    font-weight: 400;
+  }
+
+  .rush-shipping-note {
+    display: none;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.35);
+    font-weight: 300;
+    margin-top: 8px;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .rush-shipping-note.visible { display: block; }
+
+  /* ===== MOBILE ===== */
   @media (max-width: 480px) {
     .grid-2 { grid-template-columns: 1fr; }
     .brand-name { font-size: 1.6rem; }
@@ -508,10 +896,34 @@
       min-width: 0;
     }
     .container {
-      padding: 2rem 1rem 3rem;
+      padding: 1.5rem 1rem 3rem;
     }
-    .header-sub {
-      font-size: 0.78rem;
+    .step-title {
+      font-size: 1.3rem;
+    }
+    .progress-circle {
+      width: 30px;
+      height: 30px;
+      font-size: 0.65rem;
+    }
+    .progress-label {
+      font-size: 0.5rem;
+    }
+    .progress-connector {
+      max-width: 50px;
+    }
+    .nav-buttons {
+      flex-direction: column-reverse;
+    }
+    .btn-back {
+      text-align: center;
+    }
+    .review-row {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .review-value {
+      text-align: left;
     }
   }
 </style>
@@ -526,170 +938,270 @@
     <div class="logo-area">
       <img src="https://dopeleeprezzed-oss.github.io/dopelee-form/logo.png" alt="Dopelee Prezzed by S" class="logo-img" onerror="this.style.display='none'">
     </div>
-    <div class="brand-name">Dopelee Prezzed by S™</div>
+    <div class="brand-name">Dopelee Prezzed by S</div>
     <div class="brand-sub">The Legacy Lounge · Fort Leavenworth PX</div>
-
-    <div class="divider">
-      <div class="divider-line"></div>
-      <span class="divider-dot">✦</span>
-      <div class="divider-line right"></div>
-    </div>
-
-    <h1 class="header-title">Order Your Legacy Kit</h1>
-    <p class="header-sub">Your brand deserves to be remembered. Choose your Legacy Kit package below, upload your logo, and let us build your custom NFC digital business card experience.</p>
   </div>
 
-  <div class="form-card">
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar">
+    <div class="progress-step active" data-step="1">
+      <div class="progress-circle"><span class="step-num">1</span></div>
+      <div class="progress-label">You</div>
+    </div>
+    <div class="progress-connector" id="conn1"></div>
+    <div class="progress-step" data-step="2">
+      <div class="progress-circle"><span class="step-num">2</span></div>
+      <div class="progress-label">Brand</div>
+    </div>
+    <div class="progress-connector" id="conn2"></div>
+    <div class="progress-step" data-step="3">
+      <div class="progress-circle"><span class="step-num">3</span></div>
+      <div class="progress-label">Package</div>
+    </div>
+    <div class="progress-connector" id="conn3"></div>
+    <div class="progress-step" data-step="4">
+      <div class="progress-circle"><span class="step-num">4</span></div>
+      <div class="progress-label">Delivery</div>
+    </div>
+  </div>
 
-    <div id="orderForm">
+  <div id="formContent">
 
-      <!-- SECTION: Your Info -->
-      <div class="section-label">Your Information</div>
+    <!-- ============ STEP 1: YOUR INFO ============ -->
+    <div class="step-panel active" id="step1">
+      <div class="step-intro">
+        <div class="step-title">Let's Start With You</div>
+        <div class="step-subtitle">Tell us a little about yourself so we know who to reach when your Legacy Kit is ready.</div>
+      </div>
 
-      <div class="grid-2">
+      <div class="form-card">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>First Name <span class="required">&#10038;</span></label>
+            <input id="firstName" type="text" placeholder="Your first name" required>
+          </div>
+          <div class="form-group">
+            <label>Last Name <span class="required">&#10038;</span></label>
+            <input id="lastName" type="text" placeholder="Your last name" required>
+          </div>
+        </div>
+
         <div class="form-group">
-          <label>First Name <span class="required">&#10038;</span></label>
-          <input id="firstName" type="text" placeholder="Your first name" required>
+          <label>Email Address <span class="required">&#10038;</span></label>
+          <input id="email" type="email" placeholder="your@email.com" required>
         </div>
+
         <div class="form-group">
-          <label>Last Name <span class="required">&#10038;</span></label>
-          <input id="lastName" type="text" placeholder="Your last name" required>
+          <label>Phone Number <span class="required">&#10038;</span></label>
+          <input id="phone" type="tel" placeholder="(555) 555-5555" required>
+        </div>
+
+        <div class="nav-buttons">
+          <button class="btn-next" onclick="goToStep(2)">Continue</button>
         </div>
       </div>
-
-      <div class="form-group">
-        <label>Email Address <span class="required">&#10038;</span></label>
-        <input id="email" type="email" placeholder="your@email.com" required>
-      </div>
-
-      <div class="form-group">
-        <label>Phone Number <span class="required">&#10038;</span></label>
-        <input id="phone" type="tel" placeholder="(555) 555-5555" required>
-      </div>
-
-      <!-- SECTION: Business Details -->
-      <div class="section-label" style="margin-top: 2rem;">Your Business Details</div>
-
-      <div class="form-group">
-        <label>Business Name <span class="required">&#10038;</span></label>
-        <input id="businessName" type="text" placeholder="The name that will appear on your Legacy Kit">
-        <p class="help-text">This is the name we will engrave on your NFC business card and display.</p>
-      </div>
-
-      <div class="form-group">
-        <label>Your Logo</label>
-        <div class="upload-area" id="uploadArea" onclick="document.getElementById('logoFile').click()">
-          <div class="upload-icon">📁</div>
-          <div class="upload-text"><strong>Tap to upload</strong> your logo</div>
-          <div class="upload-hint">PNG, JPG, or SVG (max 5MB)</div>
-          <div class="file-name" id="fileName"></div>
-          <div class="logo-preview" id="logoPreview"><img id="logoPreviewImg" alt="Your logo"></div>
-        </div>
-        <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" style="display:none" onchange="handleFileSelect(this)">
-        <p class="help-text">We will use this to create your custom digital business card page. No logo yet? No worries, just let us know in the notes below.</p>
-      </div>
-
-      <div class="form-group">
-        <label>Website or Link for QR Code <span class="required">&#10038;</span></label>
-        <input id="qrUrl" type="url" placeholder="https://www.yourbusiness.com">
-        <p class="help-text">Where do you want your QR code to send people? This can be your website, social media, booking page, or any link you choose.</p>
-      </div>
-
-      <!-- SECTION: Choose Package -->
-      <div class="section-label" style="margin-top: 2rem;">Choose Your Package</div>
-
-      <div class="form-group">
-        <div class="package-grid">
-
-          <div class="package-option">
-            <input type="radio" name="package" id="pkg1" value="bracelet" required>
-            <label for="pkg1">
-              <div class="package-check"></div>
-              <div class="package-info">
-                <div class="package-name">Legacy Tap Bracelet</div>
-                <div class="package-desc">Programmed NFC bracelet. Tap to share your digital card instantly.</div>
-              </div>
-              <div class="package-price">$55</div>
-            </label>
-          </div>
-
-          <div class="package-option">
-            <input type="radio" name="package" id="pkg2" value="display_bracelet">
-            <label for="pkg2">
-              <div class="package-check"></div>
-              <div class="package-info">
-                <div class="package-name">Wood Display + Bracelet</div>
-                <div class="package-desc">Engraved wood NFC display card with QR code, plus the tap bracelet.</div>
-              </div>
-              <div class="package-price">$135</div>
-            </label>
-          </div>
-
-          <div class="package-option">
-            <input type="radio" name="package" id="pkg3" value="full_kit">
-            <label for="pkg3">
-              <div class="package-check"></div>
-              <div class="package-info">
-                <div class="package-name">The Legacy Kit</div>
-                <div class="package-desc">The full experience. Wood display card, NFC bracelet, and keepsake box. Everything you need to leave your mark.</div>
-              </div>
-              <div class="package-price">$175</div>
-            </label>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- SECTION: Fulfillment -->
-      <div class="section-label" style="margin-top: 2rem;">Delivery Details</div>
-
-      <div class="form-group">
-        <label>How would you like to receive your Legacy Kit? <span class="required">&#10038;</span></label>
-        <div class="topic-grid">
-          <div class="topic-option">
-            <input type="radio" name="fulfillment" id="fulfill1" value="pickup">
-            <label for="fulfill1">Pickup at the PX</label>
-          </div>
-          <div class="topic-option">
-            <input type="radio" name="fulfillment" id="fulfill2" value="shipping">
-            <label for="fulfill2">Ship to Me</label>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-group" id="addressGroup" style="display:none;">
-        <label>Shipping Address <span class="required">&#10038;</span></label>
-        <textarea id="shippingAddress" placeholder="Street address, city, state, zip code" style="min-height:80px;"></textarea>
-      </div>
-
-      <div class="form-group">
-        <label>When do you need this by? <span class="required">&#10038;</span></label>
-        <input id="neededBy" type="date" required>
-        <p class="help-text">Let us know your ideal date so we can plan production accordingly.</p>
-      </div>
-
-      <!-- SECTION: Notes -->
-      <div class="form-group" style="margin-top: 1.5rem;">
-        <label>Additional Notes</label>
-        <textarea id="notes" placeholder="Anything else we should know? Special colors, taglines, social handles you want included, quantity if ordering more than one..."></textarea>
-      </div>
-
-      <button class="submit-btn" onclick="submitLegacyKitOrder()" id="submitBtn">
-        Submit Your Order ✦
-      </button>
-      <p class="response-time">We will follow up within 24 to 48 hours to confirm your order · Tue–Sat</p>
-
     </div>
 
-    <div class="success-screen" id="successScreen">
-      <div class="success-icon">💛</div>
-      <div class="success-title">Order Received!</div>
-      <p class="success-msg">
-        Thank you for ordering your Legacy Kit. We will reach out within 24 to 48 hours to confirm your details and get started on your custom build.<br><br>
-        Your legacy starts here.
-      </p>
+    <!-- ============ STEP 2: YOUR BRAND ============ -->
+    <div class="step-panel" id="step2">
+      <div class="step-intro">
+        <div class="step-title">Tell Us About Your Brand</div>
+        <div class="step-subtitle">This is your walking business card. Help us capture the essence of your brand so we can build something truly yours.</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-group">
+          <label>Business Name <span class="required">&#10038;</span></label>
+          <input id="businessName" type="text" placeholder="The name that will appear on your Legacy Kit">
+          <p class="help-text">This is the name we will engrave on your NFC business card and display.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Business Tagline</label>
+          <input id="tagline" type="text" placeholder="Your motto, slogan, or tagline">
+          <p class="help-text">If you have a tagline or motto, we can incorporate it into your digital card design.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Business Phone</label>
+            <input id="businessPhone" type="tel" placeholder="(555) 555-5555">
+          </div>
+          <div class="form-group">
+            <label>Business Email</label>
+            <input id="businessEmail" type="email" placeholder="info@yourbiz.com">
+          </div>
+        </div>
+        <p class="help-text" style="margin-top:-8px; margin-bottom:16px;">The contact info that will appear on your digital business card.</p>
+
+        <div class="form-group">
+          <label>Your Logo</label>
+          <div class="upload-area" id="uploadArea" onclick="document.getElementById('logoFile').click()">
+            <div class="upload-icon">&#128193;</div>
+            <div class="upload-text"><strong>Tap to upload</strong> your logo</div>
+            <div class="upload-hint">PNG, JPG, or SVG (max 5MB)</div>
+            <div class="file-name" id="fileName"></div>
+            <div class="logo-preview" id="logoPreview"><img id="logoPreviewImg" alt="Your logo"></div>
+          </div>
+          <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml" style="display:none" onchange="handleFileSelect(this)">
+          <p class="help-text">We will use this to create your custom digital business card page. No logo yet? No worries, just let us know in the notes.</p>
+        </div>
+
+        <div class="form-group">
+          <label>Website or Link for QR Code <span class="required">&#10038;</span></label>
+          <input id="qrUrl" type="url" placeholder="https://www.yourbusiness.com">
+          <p class="help-text">Where do you want your QR code to send people? This can be your website, social media, booking page, or any link you choose.</p>
+        </div>
+
+        <div class="nav-buttons">
+          <button class="btn-back" onclick="goToStep(1)">Back</button>
+          <button class="btn-next" onclick="goToStep(3)">Continue</button>
+        </div>
+      </div>
     </div>
 
+    <!-- ============ STEP 3: CHOOSE PACKAGE ============ -->
+    <div class="step-panel" id="step3">
+      <div class="step-intro">
+        <div class="step-title">Choose Your Experience</div>
+        <div class="step-subtitle">Every Legacy Kit is handcrafted. Select the package that fits how you want to show up.</div>
+      </div>
+
+      <div class="form-card">
+        <div class="form-group">
+          <div class="package-grid">
+
+            <div class="package-option">
+              <input type="radio" name="package" id="pkg1" value="bracelet" required>
+              <label for="pkg1">
+                <div class="package-check"></div>
+                <div class="package-info">
+                  <div class="package-name">Legacy Tap Bracelet</div>
+                  <div class="package-desc">Programmed NFC bracelet. Tap to share your digital card instantly.</div>
+                </div>
+                <div class="package-price">$55</div>
+              </label>
+            </div>
+
+            <div class="package-option">
+              <input type="radio" name="package" id="pkg2" value="display_bracelet">
+              <label for="pkg2">
+                <div class="package-check"></div>
+                <div class="package-info">
+                  <div class="package-name">Wood Display + Bracelet</div>
+                  <div class="package-desc">Engraved wood NFC display card with QR code, plus the tap bracelet.</div>
+                </div>
+                <div class="package-price">$135</div>
+              </label>
+            </div>
+
+            <div class="package-option">
+              <input type="radio" name="package" id="pkg3" value="full_kit">
+              <label for="pkg3">
+                <div class="package-check"></div>
+                <div class="package-info">
+                  <div class="package-name">The Legacy Kit</div>
+                  <div class="package-desc">The full experience. Wood display card, NFC bracelet, and keepsake box. Everything you need to leave your mark.</div>
+                </div>
+                <div class="package-price">$175</div>
+              </label>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="nav-buttons">
+          <button class="btn-back" onclick="goToStep(2)">Back</button>
+          <button class="btn-next" onclick="goToStep(4)">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ STEP 4: DELIVERY + REVIEW ============ -->
+    <div class="step-panel" id="step4">
+      <div class="step-intro">
+        <div class="step-title">Delivery & Final Details</div>
+        <div class="step-subtitle">Almost there. Let us know how you want to receive your Legacy Kit, and review your details before we get started.</div>
+      </div>
+
+      <div class="form-card">
+
+        <div class="form-group">
+          <label>How would you like to receive your Legacy Kit? <span class="required">&#10038;</span></label>
+          <div class="topic-grid">
+            <div class="topic-option">
+              <input type="radio" name="fulfillment" id="fulfill1" value="pickup">
+              <label for="fulfill1">Pickup at the PX</label>
+            </div>
+            <div class="topic-option">
+              <input type="radio" name="fulfillment" id="fulfill2" value="shipping">
+              <label for="fulfill2">Ship to Me</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" id="addressGroup" style="display:none;">
+          <label>Shipping Address <span class="required">&#10038;</span></label>
+          <textarea id="shippingAddress" placeholder="Street address, city, state, zip code" style="min-height:80px;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>When do you need this by? <span class="required">&#10038;</span></label>
+          <input id="neededBy" type="date" required>
+          <p class="help-text" id="dateHelpText">Standard turnaround is 2 weeks. The earliest available date is <strong id="earliestDateDisplay"></strong>.</p>
+
+          <div class="rush-banner" id="rushBanner">
+            <div class="rush-banner-top">
+              <div class="rush-label">Need It Sooner?</div>
+              <div class="rush-fee">+$25</div>
+            </div>
+            <div class="rush-desc">Rush production is available for an additional $25. This covers prioritizing your build in our production queue.</div>
+            <div class="rush-toggle-row" onclick="toggleRush()">
+              <div class="rush-switch">
+                <input type="checkbox" id="rushToggle">
+                <div class="rush-slider"></div>
+              </div>
+              <div class="rush-toggle-text">Yes, I need this rushed</div>
+            </div>
+            <div class="rush-shipping-note" id="rushShippingNote">For shipped orders, standard shipping still applies. If you need expedited shipping, let us know in the notes and we will quote that separately.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Additional Notes</label>
+          <textarea id="notes" placeholder="Anything else we should know? Special colors, social handles, quantity if ordering more than one..."></textarea>
+        </div>
+
+        <div class="divider" style="margin: 1.5rem 0;">
+          <div class="divider-line"></div>
+          <span class="divider-dot">&#10038;</span>
+          <div class="divider-line right"></div>
+        </div>
+
+        <!-- REVIEW SUMMARY -->
+        <div id="reviewSummary"></div>
+
+        <div class="nav-buttons">
+          <button class="btn-back" onclick="goToStep(3)">Back</button>
+          <button class="submit-btn" onclick="submitLegacyKitOrder()" id="submitBtn">
+            Submit Your Order
+          </button>
+        </div>
+        <p class="response-time">We will follow up within 24 to 48 hours to confirm your order</p>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SUCCESS SCREEN -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">&#128155;</div>
+    <div class="success-title">Order Received!</div>
+    <p class="success-msg">
+      Thank you for ordering your Legacy Kit. We will reach out within 24 to 48 hours to confirm your details and get started on your custom build.<br><br>
+      Your legacy starts here.
+    </p>
   </div>
 
   <div class="footer-links">
@@ -701,23 +1213,112 @@
 </div>
 
 <script>
-  const SUPABASE_URL = 'https://dyehxtiozfwlexkbalvn.supabase.co';
-  const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5ZWh4dGlvemZ3bGV4a2JhbHZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NDYxMzMsImV4cCI6MjA4MTQyMjEzM30.dxd7otsV6WzD6dt41sWkYdseW94BRn0WI8MtFCqnAIs';
+  var SUPABASE_URL = 'https://dyehxtiozfwlexkbalvn.supabase.co';
+  var SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR5ZWh4dGlvemZ3bGV4a2JhbHZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4NDYxMzMsImV4cCI6MjA4MTQyMjEzM30.dxd7otsV6WzD6dt41sWkYdseW94BRn0WI8MtFCqnAIs';
 
-  let selectedFile = null;
+  var selectedFile = null;
+  var currentStep = 1;
+  var isRush = false;
 
-  // Show/hide shipping address based on fulfillment choice
+  // Calculate dates
+  function getMinDate(daysOut) {
+    var d = new Date();
+    d.setDate(d.getDate() + daysOut);
+    return d;
+  }
+
+  function formatDateForInput(date) {
+    var y = date.getFullYear();
+    var m = String(date.getMonth() + 1).padStart(2, '0');
+    var d = String(date.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + d;
+  }
+
+  function formatDateForDisplay(date) {
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+  }
+
+  var standardMin = getMinDate(14);
+  var rushMin = getMinDate(3); // at least 3 days even for rush
+
+  // Set initial date constraints
+  var neededByInput = document.getElementById('neededBy');
+  neededByInput.setAttribute('min', formatDateForInput(standardMin));
+  document.getElementById('earliestDateDisplay').textContent = formatDateForDisplay(standardMin);
+
+  // Listen for date selection to show rush banner if date is before standard window
+  neededByInput.addEventListener('change', function() {
+    var picked = new Date(this.value + 'T00:00:00');
+    var stdMin = new Date(formatDateForInput(standardMin) + 'T00:00:00');
+
+    if (picked < stdMin && isRush) {
+      // Already in rush mode, date is valid
+    } else if (picked < stdMin) {
+      // They picked a date before the standard min somehow
+      this.value = formatDateForInput(standardMin);
+    }
+  });
+
+  function toggleRush() {
+    var toggle = document.getElementById('rushToggle');
+    toggle.checked = !toggle.checked;
+    isRush = toggle.checked;
+
+    if (isRush) {
+      neededByInput.setAttribute('min', formatDateForInput(rushMin));
+      document.getElementById('dateHelpText').innerHTML = 'Rush production selected. You can pick a date as early as <strong>' + formatDateForDisplay(rushMin) + '</strong>.';
+
+      // Show shipping note if shipping is selected
+      var fulfillment = document.querySelector('input[name="fulfillment"]:checked');
+      if (fulfillment && fulfillment.value === 'shipping') {
+        document.getElementById('rushShippingNote').classList.add('visible');
+      }
+    } else {
+      neededByInput.setAttribute('min', formatDateForInput(standardMin));
+      document.getElementById('dateHelpText').innerHTML = 'Standard turnaround is 2 weeks. The earliest available date is <strong>' + formatDateForDisplay(standardMin) + '</strong>.';
+      document.getElementById('rushShippingNote').classList.remove('visible');
+
+      // If current date is now before standard min, clear it
+      if (neededByInput.value) {
+        var picked = new Date(neededByInput.value + 'T00:00:00');
+        var stdMin = new Date(formatDateForInput(standardMin) + 'T00:00:00');
+        if (picked < stdMin) {
+          neededByInput.value = '';
+        }
+      }
+    }
+  }
+
+  // Show rush banner when they land on step 4
+  function initDeliveryStep() {
+    document.getElementById('rushBanner').classList.add('visible');
+
+    // Update shipping note visibility based on current fulfillment
+    var fulfillment = document.querySelector('input[name="fulfillment"]:checked');
+    if (fulfillment && fulfillment.value === 'shipping' && isRush) {
+      document.getElementById('rushShippingNote').classList.add('visible');
+    } else {
+      document.getElementById('rushShippingNote').classList.remove('visible');
+    }
+  }
+
+  // Show/hide shipping address and update rush shipping note
   document.querySelectorAll('input[name="fulfillment"]').forEach(function(radio) {
     radio.addEventListener('change', function() {
       document.getElementById('addressGroup').style.display = this.value === 'shipping' ? 'block' : 'none';
+      if (isRush && this.value === 'shipping') {
+        document.getElementById('rushShippingNote').classList.add('visible');
+      } else {
+        document.getElementById('rushShippingNote').classList.remove('visible');
+      }
     });
   });
 
   function handleFileSelect(input) {
-    const file = input.files[0];
+    var file = input.files[0];
     if (!file) return;
 
-    // Validate size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
       alert('File is too large. Please upload an image under 5MB.');
       input.value = '';
@@ -725,26 +1326,180 @@
     }
 
     selectedFile = file;
-    const uploadArea = document.getElementById('uploadArea');
-    const fileName = document.getElementById('fileName');
+    var uploadArea = document.getElementById('uploadArea');
+    var fileName = document.getElementById('fileName');
     uploadArea.classList.add('has-file');
     fileName.textContent = '✓ ' + file.name;
 
-    // Show image preview
-    const reader = new FileReader();
+    var reader = new FileReader();
     reader.onload = function(e) {
       document.getElementById('logoPreviewImg').src = e.target.result;
     };
     reader.readAsDataURL(file);
   }
 
-  async function uploadLogo(file, orderRef) {
-    // Upload to Supabase Storage bucket: instore (same pattern as other forms)
-    const fileExt = file.name.split('.').pop();
-    const folderName = 'IS-' + Date.now();
-    const filePath = folderName + '/logo.' + fileExt;
+  // ===== STEP NAVIGATION =====
+  function goToStep(step) {
+    // Validate current step before advancing
+    if (step > currentStep) {
+      if (!validateStep(currentStep)) return;
+    }
 
-    const response = await fetch(
+    // Hide current panel
+    document.getElementById('step' + currentStep).classList.remove('active');
+
+    // Show new panel
+    currentStep = step;
+    document.getElementById('step' + currentStep).classList.add('active');
+
+    // Update progress bar
+    updateProgress();
+
+    // Build review summary and init delivery on step 4
+    if (step === 4) {
+      initDeliveryStep();
+      buildReviewSummary();
+    }
+
+    // Scroll to top smoothly
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function validateStep(step) {
+    if (step === 1) {
+      var firstName = document.getElementById('firstName').value.trim();
+      var lastName = document.getElementById('lastName').value.trim();
+      var email = document.getElementById('email').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      if (!firstName) { highlight('firstName'); alert('Please enter your first name.'); return false; }
+      if (!lastName) { highlight('lastName'); alert('Please enter your last name.'); return false; }
+      if (!email) { highlight('email'); alert('Please enter your email address.'); return false; }
+      if (!phone) { highlight('phone'); alert('Please enter your phone number.'); return false; }
+    }
+    if (step === 2) {
+      var businessName = document.getElementById('businessName').value.trim();
+      var qrUrl = document.getElementById('qrUrl').value.trim();
+      if (!businessName) { highlight('businessName'); alert('Please enter your business name.'); return false; }
+      if (!qrUrl) { highlight('qrUrl'); alert('Please enter the website or link for your QR code.'); return false; }
+    }
+    if (step === 3) {
+      var pkg = document.querySelector('input[name="package"]:checked');
+      if (!pkg) { alert('Please choose a package.'); return false; }
+    }
+    return true;
+  }
+
+  function highlight(id) {
+    var el = document.getElementById(id);
+    el.style.borderColor = '#d4af37';
+    el.focus();
+    setTimeout(function() { el.style.borderColor = ''; }, 2000);
+  }
+
+  function updateProgress() {
+    var steps = document.querySelectorAll('.progress-step');
+    var connectors = document.querySelectorAll('.progress-connector');
+
+    steps.forEach(function(s, i) {
+      var stepNum = i + 1;
+      s.classList.remove('active', 'completed');
+      if (stepNum < currentStep) {
+        s.classList.add('completed');
+      } else if (stepNum === currentStep) {
+        s.classList.add('active');
+      }
+    });
+
+    connectors.forEach(function(c, i) {
+      if (i + 1 < currentStep) {
+        c.classList.add('filled');
+      } else {
+        c.classList.remove('filled');
+      }
+    });
+  }
+
+  var packageData = {
+    bracelet: { label: 'Legacy Tap Bracelet', price: 55 },
+    display_bracelet: { label: 'Wood Display + Bracelet', price: 135 },
+    full_kit: { label: 'The Legacy Kit', price: 175 }
+  };
+
+  function buildReviewSummary() {
+    var firstName = document.getElementById('firstName').value.trim();
+    var lastName = document.getElementById('lastName').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var businessName = document.getElementById('businessName').value.trim();
+    var tagline = document.getElementById('tagline').value.trim();
+    var businessPhone = document.getElementById('businessPhone').value.trim();
+    var businessEmail = document.getElementById('businessEmail').value.trim();
+    var qrUrl = document.getElementById('qrUrl').value.trim();
+    var pkgEl = document.querySelector('input[name="package"]:checked');
+    var pkg = pkgEl ? packageData[pkgEl.value] : null;
+
+    var html = '';
+
+    // Package highlight
+    if (pkg) {
+      var displayTotal = isRush ? pkg.price + 25 : pkg.price;
+      html += '<div class="review-package-highlight">';
+      html += '<div class="review-pkg-name">' + pkg.label + (isRush ? ' + Rush' : '') + '</div>';
+      html += '<div class="review-pkg-price">$' + displayTotal + '</div>';
+      html += '</div>';
+    }
+
+    // Your info
+    html += '<div class="review-section">';
+    html += '<div class="review-heading">Your Info <span class="edit-link" onclick="goToStep(1)">Edit</span></div>';
+    html += '<div class="review-row"><div class="review-label">Name</div><div class="review-value">' + firstName + ' ' + lastName + '</div></div>';
+    html += '<div class="review-row"><div class="review-label">Email</div><div class="review-value">' + email + '</div></div>';
+    html += '<div class="review-row"><div class="review-label">Phone</div><div class="review-value">' + phone + '</div></div>';
+    html += '</div>';
+
+    // Brand info
+    html += '<div class="review-section">';
+    html += '<div class="review-heading">Your Brand <span class="edit-link" onclick="goToStep(2)">Edit</span></div>';
+    html += '<div class="review-row"><div class="review-label">Business</div><div class="review-value">' + businessName + '</div></div>';
+    if (tagline) {
+      html += '<div class="review-row"><div class="review-label">Tagline</div><div class="review-value">' + tagline + '</div></div>';
+    }
+    if (businessPhone) {
+      html += '<div class="review-row"><div class="review-label">Biz Phone</div><div class="review-value">' + businessPhone + '</div></div>';
+    }
+    if (businessEmail) {
+      html += '<div class="review-row"><div class="review-label">Biz Email</div><div class="review-value">' + businessEmail + '</div></div>';
+    }
+    html += '<div class="review-row"><div class="review-label">QR Link</div><div class="review-value">' + qrUrl + '</div></div>';
+    if (selectedFile) {
+      var previewSrc = document.getElementById('logoPreviewImg').src;
+      html += '<div class="review-row"><div class="review-label">Logo</div><div class="review-value"><img src="' + previewSrc + '" class="review-logo-thumb"></div></div>';
+    }
+    html += '</div>';
+
+    // Package + Rush
+    html += '<div class="review-section">';
+    html += '<div class="review-heading">Package <span class="edit-link" onclick="goToStep(3)">Edit</span></div>';
+    if (pkg) {
+      html += '<div class="review-row"><div class="review-label">Selected</div><div class="review-value">' + pkg.label + '</div></div>';
+      if (isRush) {
+        html += '<div class="review-row"><div class="review-label">Rush Fee</div><div class="review-value" style="color:#d4af37;">+$25</div></div>';
+        var total = pkg.price + 25;
+        html += '<div class="review-row" style="border-top:1px solid rgba(212,175,55,0.15); padding-top:8px; margin-top:4px;"><div class="review-label" style="font-weight:600; color:rgba(255,255,255,0.6);">Total</div><div class="review-value" style="font-family:Playfair Display,serif; font-size:1.1rem; color:#d4af37; font-weight:700;">$' + total + '</div></div>';
+      }
+    }
+    html += '</div>';
+
+    document.getElementById('reviewSummary').innerHTML = html;
+  }
+
+  // ===== UPLOAD LOGO =====
+  async function uploadLogo(file) {
+    var fileExt = file.name.split('.').pop();
+    var folderName = 'IS-' + Date.now();
+    var filePath = folderName + '/logo.' + fileExt;
+
+    var response = await fetch(
       SUPABASE_URL + '/storage/v1/object/photobook-uploads/' + filePath,
       {
         method: 'POST',
@@ -765,62 +1520,68 @@
       return null;
     }
 
-    // Return the public URL
     return SUPABASE_URL + '/storage/v1/object/public/photobook-uploads/' + filePath;
   }
 
-  const packageData = {
-    bracelet: { label: 'Legacy Tap Bracelet', price: 55 },
-    display_bracelet: { label: 'Wood Display + Bracelet', price: 135 },
-    full_kit: { label: 'The Legacy Kit', price: 175 }
-  };
-
+  // ===== SUBMIT =====
   async function submitLegacyKitOrder() {
-    const firstName = document.getElementById('firstName').value.trim();
-    const lastName = document.getElementById('lastName').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const businessName = document.getElementById('businessName').value.trim();
-    const qrUrl = document.getElementById('qrUrl').value.trim();
-    const notes = document.getElementById('notes').value.trim();
-    const packageEl = document.querySelector('input[name="package"]:checked');
-    const fulfillmentEl = document.querySelector('input[name="fulfillment"]:checked');
-    const neededBy = document.getElementById('neededBy').value;
-    const shippingAddress = document.getElementById('shippingAddress').value.trim();
+    // Final validation for step 4
+    var fulfillmentEl = document.querySelector('input[name="fulfillment"]:checked');
+    var neededBy = document.getElementById('neededBy').value;
+    var shippingAddress = document.getElementById('shippingAddress').value.trim();
 
-    // Validation
-    if (!firstName) { alert('Please enter your first name.'); return; }
-    if (!lastName) { alert('Please enter your last name.'); return; }
-    if (!email) { alert('Please enter your email address.'); return; }
-    if (!phone) { alert('Please enter your phone number.'); return; }
-    if (!businessName) { alert('Please enter your business name.'); return; }
-    if (!qrUrl) { alert('Please enter the website or link for your QR code.'); return; }
-    if (!packageEl) { alert('Please choose a package.'); return; }
     if (!fulfillmentEl) { alert('Please select pickup or shipping.'); return; }
     if (fulfillmentEl.value === 'shipping' && !shippingAddress) { alert('Please enter your shipping address.'); return; }
     if (!neededBy) { alert('Please enter when you need this by.'); return; }
 
-    const btn = document.getElementById('submitBtn');
+    var btn = document.getElementById('submitBtn');
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
-    const fullName = firstName + ' ' + lastName;
-    const pkg = packageData[packageEl.value];
-    const orderId = String(Math.floor(Math.random() * 9000) + 1000);
+    var firstName = document.getElementById('firstName').value.trim();
+    var lastName = document.getElementById('lastName').value.trim();
+    var email = document.getElementById('email').value.trim();
+    var phone = document.getElementById('phone').value.trim();
+    var businessName = document.getElementById('businessName').value.trim();
+    var tagline = document.getElementById('tagline').value.trim();
+    var businessPhone = document.getElementById('businessPhone').value.trim();
+    var businessEmail = document.getElementById('businessEmail').value.trim();
+    var qrUrl = document.getElementById('qrUrl').value.trim();
+    var notes = document.getElementById('notes').value.trim();
+    var pkgEl = document.querySelector('input[name="package"]:checked');
+    var pkg = packageData[pkgEl.value];
+    var fullName = firstName + ' ' + lastName;
+    var orderId = String(Math.floor(Math.random() * 9000) + 1000);
 
     try {
       // Upload logo if provided
-      let logoUrl = null;
+      var logoUrl = null;
       if (selectedFile) {
         btn.textContent = 'Uploading logo...';
-        logoUrl = await uploadLogo(selectedFile, 'LK-' + Date.now());
+        logoUrl = await uploadLogo(selectedFile);
       }
 
-      // Build designer notes with all the details
-      const notesParts = [
+      // Build designer notes
+      var rushToggle = document.getElementById('rushToggle');
+      var rushOrder = rushToggle.checked;
+      var orderTotal = rushOrder ? pkg.price + 25 : pkg.price;
+
+      var notesParts = [
         'QR Code Destination: ' + qrUrl,
         'Business Name: ' + businessName
       ];
+      if (tagline) {
+        notesParts.push('Tagline: ' + tagline);
+      }
+      if (businessPhone) {
+        notesParts.push('Business Phone: ' + businessPhone);
+      }
+      if (businessEmail) {
+        notesParts.push('Business Email: ' + businessEmail);
+      }
+      if (rushOrder) {
+        notesParts.push('RUSH ORDER: +$25 rush fee applied');
+      }
       if (fulfillmentEl.value === 'shipping') {
         notesParts.push('Shipping Address: ' + shippingAddress);
       }
@@ -830,7 +1591,7 @@
 
       btn.textContent = 'Saving order...';
 
-      const response = await fetch(SUPABASE_URL + '/rest/v1/orders', {
+      var response = await fetch(SUPABASE_URL + '/rest/v1/orders', {
         method: 'POST',
         headers: {
           'apikey': SUPABASE_KEY,
@@ -843,8 +1604,8 @@
           customer_name: fullName,
           customer_email: email,
           customer_phone: phone,
-          product_type: pkg.label,
-          order_total: pkg.price,
+          product_type: rushOrder ? pkg.label + ' (RUSH)' : pkg.label,
+          order_total: orderTotal,
           engraving_text: businessName,
           photo_url: logoUrl || null,
           has_logo: selectedFile ? true : false,
@@ -863,7 +1624,7 @@
       });
 
       if (response.ok || response.status === 201 || response.status === 204) {
-        // Send confirmation email (don't block success screen on this)
+        // Send confirmation email
         try {
           await fetch(SUPABASE_URL + '/functions/v1/send-legacy-kit-confirmation', {
             method: 'POST',
@@ -883,7 +1644,8 @@
           console.error('Confirmation email failed:', emailErr);
         }
 
-        document.getElementById('orderForm').style.display = 'none';
+        document.getElementById('formContent').style.display = 'none';
+        document.querySelector('.progress-bar').style.display = 'none';
         document.getElementById('successScreen').style.display = 'block';
         launchConfetti();
       } else {
@@ -894,20 +1656,20 @@
     } catch (error) {
       console.error('Legacy Kit order error:', error);
       btn.disabled = false;
-      btn.textContent = 'Submit Your Order ✦';
+      btn.textContent = 'Submit Your Order';
       alert('Something went wrong. Please try again or call us at 816-530-1520.');
     }
   }
 
   function launchConfetti() {
-    const container = document.createElement('div');
+    var container = document.createElement('div');
     container.className = 'confetti-container';
     document.body.appendChild(container);
 
-    const colors = ['#d4af37', '#f5d76e', '#fff', '#e8c547', '#c9a030', '#ffeaa7'];
+    var colors = ['#d4af37', '#f5d76e', '#fff', '#e8c547', '#c9a030', '#ffeaa7'];
 
-    for (let i = 0; i < 80; i++) {
-      const piece = document.createElement('div');
+    for (var i = 0; i < 80; i++) {
+      var piece = document.createElement('div');
       piece.className = 'confetti-piece';
       piece.style.left = Math.random() * 100 + '%';
       piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
